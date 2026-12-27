@@ -13,7 +13,29 @@ export async function prepareAccount(load=()=>Promise.all([import(SDK+'firebase-
  if(app.options.projectId!==CONFIG.projectId||app.options.appId!==CONFIG.appId)throw Error('Unexpected Serenly project');
  const auth=b.getAuth(app);await b.setPersistence(auth,b.browserSessionPersistence);
  const provider=new b.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
- return {watch(fn,err){let generation=0,alive=true,last=null,expiryTimer;const check=user=>{clearTimeout(expiryTimer);const g=++generation;if(last&&last!==user?.uid){last=null;fn(null)};Promise.resolve(verifiedIdentity(auth,b,user)).then(id=>{if(!alive||g!==generation)return;last=id?.uid||null;fn(id);if(id)expiryTimer=setTimeout(()=>{if(alive&&generation===g){last=null;fn(null);void b.getIdTokenResult(user,true).then(()=>{if(alive&&generation===g)check(auth.currentUser)}).catch(e=>{if(alive&&generation===g)err(e)})}},Math.max(1,id.expires-Date.now()))}).catch(e=>{if(alive&&g===generation){last=null;fn(null);err(e)}})};const off=b.onIdTokenChanged(auth,check,e=>{clearTimeout(expiryTimer);generation++;if(alive){last=null;fn(null);err(e)}});return()=>{alive=false;generation++;clearTimeout(expiryTimer);off()}},
+ return {watch(fn,err){
+  let generation=0,alive=true,last=null,expiryTimer;
+  const current=g=>alive&&generation===g;
+  const invalidate=(g,e)=>{if(!current(g))return;last=null;fn(null);if(e)err(e)};
+  const check=user=>{
+   clearTimeout(expiryTimer);const g=++generation;
+   if(last&&last!==user?.uid){last=null;fn(null)}
+   Promise.resolve(verifiedIdentity(auth,b,user)).then(id=>{
+    if(!current(g))return;last=id?.uid||null;fn(id);if(!id)return;
+    // Refresh before expiry while keeping a verified same-account session unlocked.
+    // A failed refresh may never extend the locally verified lifetime.
+    const expire=()=>invalidate(g,Error('Google identity verification expired'));
+    const refresh=()=>{
+     if(!current(g))return;
+     expiryTimer=setTimeout(expire,Math.max(1,id.expires-Date.now()));
+     Promise.resolve(b.getIdTokenResult(user,true)).then(()=>{if(current(g)&&Date.now()<id.expires)check(auth.currentUser)}).catch(()=>{});
+    };
+    expiryTimer=setTimeout(refresh,Math.max(1000,id.expires-Date.now()-Math.min(300000,Math.max(0,(id.expires-Date.now())/2))));
+   }).catch(e=>invalidate(g,e));
+  };
+  const off=b.onIdTokenChanged(auth,check,e=>{clearTimeout(expiryTimer);invalidate(++generation,e)});
+  return()=>{alive=false;generation++;clearTimeout(expiryTimer);off()};
+ },
  signIn(){return b.signInWithPopup(auth,provider).then(()=>undefined)},signOut(){return b.signOut(auth)},
  async transport(uid){const f=await import(SDK+'firebase-firestore.js');return makeTransport(f.getFirestore(app),f,()=>auth.currentUser?.uid,uid)}};
 }
