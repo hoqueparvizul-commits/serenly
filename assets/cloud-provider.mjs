@@ -4,16 +4,16 @@ const CONFIG=Object.freeze({apiKey:'AIzaSyDB70qSuCr3jmE7bAPieLDR21TX3X_pX50',aut
 const APP_NAME='serenly-wellness-v1';
 export async function verifiedIdentity(auth,api,user){
  if(!user||auth.currentUser!==user||user.isAnonymous||!user.emailVerified||!user.providerData?.some(p=>p.providerId==='google.com'))return null;
- const token=await api.getIdTokenResult(user);
- if(auth.currentUser!==user||token.signInProvider!=='google.com'||token.claims?.email_verified!==true||token.claims?.sub!==user.uid||Date.parse(token.expirationTime)<=Date.now()||!/^[A-Za-z0-9_-]{1,128}$/.test(user.uid))return null;
- return {uid:user.uid,email:user.email||'',name:user.displayName||''};
+ const token=await api.getIdTokenResult(user),expires=Date.parse(token.expirationTime);
+ if(auth.currentUser!==user||token.signInProvider!=='google.com'||token.claims?.email_verified!==true||token.claims?.sub!==user.uid||!Number.isFinite(expires)||expires<=Date.now()||!/^[A-Za-z0-9_-]{1,128}$/.test(user.uid))return null;
+ return {uid:user.uid,email:user.email||'',name:user.displayName||'',expires};
 }
 export async function prepareAccount(load=()=>Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js')])){
  const [a,b]=await load(),app=a.getApps().find(x=>x.name===APP_NAME)||a.initializeApp(CONFIG,APP_NAME);
  if(app.options.projectId!==CONFIG.projectId||app.options.appId!==CONFIG.appId)throw Error('Unexpected Serenly project');
  const auth=b.getAuth(app);await b.setPersistence(auth,b.browserSessionPersistence);
  const provider=new b.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
- return {watch(fn,err){let generation=0,alive=true,last=null;const off=b.onIdTokenChanged(auth,user=>{const g=++generation;if(last&&last!==user?.uid){last=null;fn(null)};Promise.resolve(verifiedIdentity(auth,b,user)).then(id=>{if(!alive||g!==generation)return;last=id?.uid||null;fn(id)}).catch(e=>{if(alive&&g===generation){last=null;fn(null);err(e)}})},e=>{if(alive){last=null;fn(null);err(e)}});return()=>{alive=false;generation++;off()}},
+ return {watch(fn,err){let generation=0,alive=true,last=null,expiryTimer;const check=user=>{clearTimeout(expiryTimer);const g=++generation;if(last&&last!==user?.uid){last=null;fn(null)};Promise.resolve(verifiedIdentity(auth,b,user)).then(id=>{if(!alive||g!==generation)return;last=id?.uid||null;fn(id);if(id)expiryTimer=setTimeout(()=>{if(alive&&generation===g){last=null;fn(null);void b.getIdTokenResult(user,true).then(()=>{if(alive&&generation===g)check(auth.currentUser)}).catch(e=>{if(alive&&generation===g)err(e)})}},Math.max(1,id.expires-Date.now()))}).catch(e=>{if(alive&&g===generation){last=null;fn(null);err(e)}})};const off=b.onIdTokenChanged(auth,check,e=>{clearTimeout(expiryTimer);generation++;if(alive){last=null;fn(null);err(e)}});return()=>{alive=false;generation++;clearTimeout(expiryTimer);off()}},
  signIn(){return b.signInWithPopup(auth,provider).then(()=>undefined)},signOut(){return b.signOut(auth)},
  async transport(uid){const f=await import(SDK+'firebase-firestore.js');return makeTransport(f.getFirestore(app),f,()=>auth.currentUser?.uid,uid)}};
 }

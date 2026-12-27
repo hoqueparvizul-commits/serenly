@@ -26,3 +26,13 @@ q("tab('home');act('breath')");assert.match(main(),/Start one-minute pause/);con
 q("state.templates=[{id:'safe-template',title:'Test',text:'Test'}]");
 for(const kind of ['entries','results','habits','templates','important']){assert.throws(()=>q(`validate({...state,${kind}:[{...state.${kind}[0],id:'bad\\" key'}]})`),/Invalid/)}
 q("tab('journal');journalLayout='list';journalQuery='';render()");assert.match(main(),/Mood check-in/);assert.doesNotMatch(main(),/Voice reflection/);assert.match(q('privacyText'),/Encrypted backup/);console.log('PASS: malformed imported record IDs rejected, textless mood entry label and privacy disclosure verified.');
+q("tab('profile');act('calendar-today')");
+assert.match(main(),/calday-mood/);
+assert.match(main(),/important date/);
+assert.match(main(),/moodmark/);
+assert.equal(q("Object.hasOwn(validate({...state,entries:[{...state.entries[0],unknown:'discard'}]}).entries[0],'unknown')"),false);
+assert.equal(q("Object.hasOwn(validate({...state,results:[{...state.results[0],unknown:'discard'}]}).results[0],'unknown')"),false);
+assert.equal(q("validate({...state,entries:[{...state.entries[0],unknown:'discard'}]}).entries[0].text"),q('state.entries[0].text'));
+q("act('stats');act('pixels')");
+assert.equal((main().match(/class="pixel-day-label"/g)||[]).length,31);
+console.log('PASS: calendar numbers, portable mood markers, important-day labels, numbered yearly chart and canonical import fields.');
