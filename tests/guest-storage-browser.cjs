@@ -8,7 +8,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
   const c=await browser.newContext({viewport:{width,height:844},serviceWorkers:'block'}),A=await c.newPage(),B=await c.newPage();
   const errors=[];A.on('pageerror',e=>errors.push(e.message));B.on('pageerror',e=>errors.push(e.message));
   await Promise.all([A.goto(url),B.goto(url)]);await Promise.all([A.getByRole('heading',{name:'Daily Plan'}).waitFor(),B.getByRole('heading',{name:'Daily Plan'}).waitFor()]);
-  async function draft(p,text){await p.locator('[data-tab=journal]').click();await p.locator('[data-act=new-journal]').click();await p.locator('[data-act=journal-mood]').click();await p.locator('[data-act="choose-mood:3"]').click();await p.locator('[data-act=journal-tags]').click();await p.locator('[data-act=journal-write]').click();await p.locator('#entry-text').fill(text);}
+  async function draft(p,text){await p.locator('[data-tab=journal]').click();await p.locator('[data-act=new-journal]').click();await p.locator('[data-act=journal-mood]').click();await p.locator('[data-act="choose-mood:3"]').click();await p.locator('[data-act=journal-tags]').click();await p.getByRole('button',{name:'Continue',exact:true}).click();await p.locator('#entry-text').fill(text);}
   await draft(B,'Synthetic stale draft B');await draft(A,'Synthetic first entry A');
   await A.locator('[data-act=save-entry]').click();await A.getByText('Synthetic first entry A',{exact:true}).waitFor();
   const original=await A.evaluate(()=>localStorage.getItem('serenly.v1'));
