@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) {
+   return request.auth != null && request.auth.uid == uid
+     && request.auth.token.email_verified == true
+     && request.auth.token.firebase.sign_in_provider == 'google.com';
+  }
+  function manifestValid(d) {
+   return d.keys().hasAll(['schema','revision','salt','iv','parts'])
+     && d.keys().hasOnly(['schema','revision','salt','iv','parts'])
+     && d.schema is int && d.schema == 1
+     && d.revision is int && d.revision > 0 && d.revision < 9007199254740991
+     && d.parts is int && d.parts >= 1 && d.parts <= 12
+     && d.salt is string && d.salt.matches('^[A-Za-z0-9+/]{22}==$')
+     && d.iv is string && d.iv.matches('^[A-Za-z0-9+/]{16}$');
+  }
+  function manifestPath(uid) { return /databases/$(database)/documents/serenlyUsers/$(uid); }
+  function partValid(uid,part,d) {
+   return part.matches('^(0|[1-9]|10|11)$')
+     && d.keys().hasAll(['revision','data']) && d.keys().hasOnly(['revision','data'])
+     && d.revision is int && d.revision > 0
+     && d.data is string && d.data.size() > 0 && d.data.size() <= 650000
+     && d.data.matches('^[A-Za-z0-9+/]+={0,2}$')
+     && existsAfter(manifestPath(uid))
+     && getAfter(manifestPath(uid)).data.revision == d.revision
+     && int(part) < getAfter(manifestPath(uid)).data.parts
+     && (!exists(manifestPath(uid)) || get(manifestPath(uid)).data.revision < d.revision);
+  }
+  match /serenlyUsers/{uid} {
+   allow get: if owner(uid);
+   allow list: if false;
+   allow create: if owner(uid) && manifestValid(request.resource.data) && request.resource.data.revision == 1;
+   allow update: if owner(uid) && manifestValid(request.resource.data)
+     && request.resource.data.revision == resource.data.revision + 1
+     && request.resource.data.salt == resource.data.salt;
+   allow delete: if owner(uid);
+   match /chunks/{part} {
+    allow get: if owner(uid) && part.matches('^(0|[1-9]|10|11)$');
+    allow list: if false;
+    allow create, update: if owner(uid) && partValid(uid,part,request.resource.data);
+    allow delete: if owner(uid) && part.matches('^(0|[1-9]|10|11)$')
+      && (!existsAfter(manifestPath(uid)) || int(part) >= getAfter(manifestPath(uid)).data.parts);
+   }
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}

@@ -1,0 +1,30 @@
+name: Serenly encrypted sync rule and transport tests
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  firestore-rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: .github/tests/serenly-sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned emulator tools
+        run: npm install --no-audit --no-fund --no-package-lock
+      - name: Real isolated Firestore emulator with synthetic accounts
+        env:
+          CI: 'true'
+          FIREBASE_CLI_DISABLE_UPDATE_CHECK: 'true'
+        run: ./node_modules/.bin/firebase emulators:exec --only firestore --project demo-serenly-sync --config firebase.json 'node rules.test.mjs'
