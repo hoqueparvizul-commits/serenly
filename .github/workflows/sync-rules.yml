@@ -2,8 +2,7 @@ name: Serenly encrypted sync rule and transport tests
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [dot/serenly-google-sync]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
