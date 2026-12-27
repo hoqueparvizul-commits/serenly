@@ -22,8 +22,10 @@ jobs:
       - run: node tests/visual.cjs
       - run: node tests/account-browser.cjs
       - run: node tests/deep-experience.cjs
+      - run: node tests/reference-polish.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: serenly-visual-checks
           path: draft-screenshots/
+

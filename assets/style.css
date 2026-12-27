@@ -19,3 +19,83 @@
 /* Preserve all three calendar controls in a single row even at 320px. */
 .calendar-heading{gap:6px}.calendar-controls{display:flex;align-items:center;gap:1px;flex:none;white-space:nowrap}.calendar-controls .textbtn{padding:8px 6px;min-height:38px;min-width:28px}.calendar-controls [aria-label]{font-size:20px;line-height:1}.calendar-heading h2{min-width:0}.calendar-controls button:focus-visible{outline-offset:1px}@media(max-width:380px){.calendar-heading h2{font-size:16px}.calendar-controls .textbtn{padding-inline:5px}.calendar-controls [aria-label]{min-width:32px}}@media(min-width:700px){.breathe-view .btn{display:block;max-width:420px;margin-inline:auto}}
 @media(max-width:380px){.calendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calday{min-height:0;min-width:0;font-size:12px}.calday-mood{right:2px;top:2px;width:6px;height:6px}}
+
+
+/* Reference-review refinement: cinematic dark palette, swipeable shelves,
+   compact visual hierarchy; independent illustrations and original copy. */
+:root{--bg:#0c1321;--surface:#141d2c;--surface2:#192334;--ink:#f4f6fa;--muted:#aeb9ca;--blue:#3198e5;--blue2:#237bc7;--line:#263244;--shadow:0 4px 16px #0002}
+header{height:52px;background:#0c121ff5;padding-inline:14px}
+header h1{font-size:16px;letter-spacing:0}
+header[data-page="profile"] .right{left:14px;right:auto}
+main{min-height:calc(100dvh - 52px);padding-bottom:94px}
+nav{padding:5px 4px calc(5px + var(--safe));background:#131b2a;box-shadow:0 -3px 16px #0002;border-top:0}
+nav button{min-height:48px;gap:2px;font-size:10px;font-weight:600;border-radius:0}
+nav button svg{width:22px;height:22px}
+nav button[aria-current=page]{transform:none;color:#36a5ed}
+nav button[aria-current=page]:before{background:transparent}
+h2{font-size:20px;line-height:1.25}h3{font-size:15px;line-height:1.34}
+.section{margin-top:22px}
+.goldhero{padding:18px 16px 25px;background:linear-gradient(160deg,#63542d 0%,#47422c 45%,#343329 82%,#202524 100%);border-radius:0}
+.goldhero:after{height:13px;clip-path:polygon(0 38%,13% 74%,25% 27%,38% 70%,52% 19%,65% 64%,79% 41%,90% 82%,100% 35%,100% 100%,0 100%)}
+.goldhero .row{background:#121b2b;border-radius:13px;margin:8px 0;padding:12px;min-height:58px;box-shadow:0 3px 12px #10101626}
+.goldhero .row h3{font-size:15px}
+.sun{margin:8px auto 0;font-size:28px;line-height:1.2}
+.btn{min-height:45px;background:#3298e4;color:#061421;border-radius:25px}
+.feature{position:relative;overflow:hidden;padding:22px 18px 57px;margin:0 -16px 2px;border-radius:0;background:linear-gradient(180deg,#7b514c 0%,#6c4748 58%,#483d47 100%);isolation:isolate}
+.feature h1{font-size:25px;max-width:28ch;margin-inline:auto!important}
+.feature p{color:#e4d5d7;max-width:38ch;margin:auto;line-height:1.45}
+.feature .btn{max-width:180px;min-height:42px;margin:15px auto 0}
+.feature small{color:#f0caae;letter-spacing:.7px}
+.horizon{pointer-events:none;position:absolute;bottom:-1px;left:0;right:0;height:42px;background:#0c121f;clip-path:polygon(0 59%,4% 52%,8% 32%,14% 61%,20% 29%,24% 58%,30% 45%,37% 68%,44% 13%,50% 53%,57% 27%,62% 51%,68% 41%,73% 66%,78% 32%,86% 64%,92% 40%,100% 60%,100% 100%,0 100%)}
+.shelf-section h2{padding-bottom:0}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:43%;gap:12px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:11px -16px 0;padding:2px 16px 8px;scrollbar-width:thin;scrollbar-color:#3b526b transparent}
+.shelf>.testcard{min-width:0;scroll-snap-align:start;padding:0 0 5px;border-radius:10px}
+.shelf .art{height:auto;aspect-ratio:1.43;border-radius:9px;box-shadow:none}
+.shelf .art svg{max-width:none;width:96%;height:94%}
+.shelf .testcard h3{margin:9px 0 5px;min-height:2.6em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shelf .sub{color:#b0b9c8;font-size:12px;line-height:1.45;min-height:3.9em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.shelf .testscore{margin:9px 0 2px;font-size:10px;gap:8px;align-items:center;flex-wrap:wrap}
+.completed-mark{color:#86d8ac}
+#main[data-page="home"] .shelf .testcard{padding:8px;background:var(--surface);border-radius:13px}
+#main[data-page="home"] .shelf .sub,#main[data-page="home"] .shelf .testscore{display:none}
+#main[data-page="home"] .shelf .testcard h3{min-height:auto;margin-top:8px}
+#main[data-page="home"] .shelf{grid-auto-columns:34%}
+.motivation{margin-top:12px;background:#3a3628;border-radius:15px;padding:19px}
+.courseHero{padding-top:14px;padding-bottom:29px}
+.courseHero .heroicon{margin:4px auto;font-size:52px}
+.listcourse{border-radius:14px;padding:13px 11px;min-height:76px;box-shadow:none;margin:10px 0}
+.listcourse .bubble{width:48px;height:48px;font-size:34px}
+.listcourse .grow{min-width:0}
+.profilehead{padding:24px 0 16px}
+.profilehead p{font-size:13px}.profilehead h1{font-size:27px;margin-top:4px}
+.private-profile{background:#423c2d;padding:18px 18px 15px;border-radius:19px;text-align:center}
+.private-profile h2{font-size:19px}
+.private-profile p{color:#d0c9bb;font-size:13px;max-width:34ch;margin:3px auto 12px}
+.private-profile .btn{margin:0 auto;max-width:310px;min-height:43px}
+.profile-tools{margin:10px 0 0}
+.profile-tools .btn{min-height:39px;padding:7px}
+#main[data-page="profile"] .seg{margin:15px 0 12px;justify-content:space-between}
+#main[data-page="profile"] .seg button{font-size:12px;padding:9px 1px 11px;min-height:42px}
+#main[data-page="profile"] .card{background:#111a29;border-radius:13px;box-shadow:none}
+.search{background:#172234;border:1px solid #273448}
+@media(min-width:700px){
+  header{height:58px}
+  main{padding-bottom:105px}
+  .goldhero{padding-inline:26px}
+  .feature{margin-inline:-26px;padding-bottom:64px}
+  .shelf{grid-auto-columns:26%;gap:16px;margin-inline:-26px;padding-inline:26px;scroll-padding-inline:26px}
+  #main[data-page="home"] .shelf{grid-auto-columns:23%}
+  .profilehead{padding:30px 0 17px}
+}
+@media(max-width:360px){.shelf{grid-auto-columns:46%;gap:9px}.shelf .testscore{gap:5px;font-size:9px}.feature h1{font-size:22px}.profilehead h1{font-size:24px}}
+@media(prefers-reduced-motion:reduce){nav button,.shelf,.shelf .testcard{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+#main[data-page="journal"] .journalempty{margin:0 -16px 8px;padding:28px 16px 34px;min-height:auto;background:linear-gradient(180deg,#413923 0%,#342e20 42%,#101725 100%);border-radius:0 0 45% 45% / 0 0 6% 6%}
+#main[data-page="journal"] .journalempty .art{height:160px;max-width:210px}
+#main[data-page="journal"] .journalempty h2{font-size:22px;margin:9px 0 6px}
+#main[data-page="journal"] .journalempty p{max-width:35ch;margin:auto}
+#main[data-page="journal"] .journalempty .btn{margin-top:20px}
+.composehero{background:linear-gradient(180deg,#383323,#55482a 80%,#4b4028);padding:38px 16px 44px}
+.settinggroup{margin:20px 0}
+.settinggroup .row{padding:13px 12px;min-height:47px;border-color:#26324370}
+.settinggroup h4{margin:12px 4px 7px;font-size:11px}
+@media(min-width:700px){#main[data-page="journal"] .journalempty{margin-inline:-26px;padding-inline:26px}}
