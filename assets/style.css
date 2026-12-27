@@ -18,3 +18,4 @@
 
 /* Preserve all three calendar controls in a single row even at 320px. */
 .calendar-heading{gap:6px}.calendar-controls{display:flex;align-items:center;gap:1px;flex:none;white-space:nowrap}.calendar-controls .textbtn{padding:8px 6px;min-height:38px;min-width:28px}.calendar-controls [aria-label]{font-size:20px;line-height:1}.calendar-heading h2{min-width:0}.calendar-controls button:focus-visible{outline-offset:1px}@media(max-width:380px){.calendar-heading h2{font-size:16px}.calendar-controls .textbtn{padding-inline:5px}.calendar-controls [aria-label]{min-width:32px}}@media(min-width:700px){.breathe-view .btn{display:block;max-width:420px;margin-inline:auto}}
+@media(max-width:380px){.calendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.calday{min-height:0;min-width:0;font-size:12px}.calday-mood{right:2px;top:2px;width:6px;height:6px}}
