@@ -51,3 +51,6 @@ No fake medical diagnosis, copied tests, cloud account backing, AI transcription
 
 ### Release gate
 All local syntax/state/encryption tests pass. The new browser QA script covers synthetic UI navigation at 390, 820 and 1366 pixels. Actual Chromium binary is absent from the local environment, and GitHub repository creation is currently blocked. Do not publish before the hosted browser CI passes, real visual layout is inspected and all implemented feature routes are verified. Do not claim a complete native replica or all proprietary features.
+
+### Additional owner-requested account functionality
+A separately requested Google login and encrypted real-time sync feature is now implemented in a draft. Authentication is optional, guest and account journals remain separate and copying guest data is explicit. Encrypt on-device; sync only after a user-held passphrase unlocks the account, no key or plaintext journaling data is sent. Real transport, privacy rules, conflict handling, size-cap and synthetic account tests are required before enabling in production. This is not a claim that the original recording's backend could be reproduced or inspected.

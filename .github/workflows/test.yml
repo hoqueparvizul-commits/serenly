@@ -13,12 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check assets/app.js && node --check assets/content.js && node --check assets/daybook.js && node --check assets/private-backup.js && node --check sw.js
-      - run: node tests/logic.cjs && node tests/encryption.cjs
+      - run: node --check assets/app.js && node --check assets/content.js && node --check assets/daybook.js && node --check assets/private-backup.js && node --check sw.js && node --check assets/cloud-account.js && node --check assets/cloud-crypto.js && node --check assets/cloud-provider.mjs
+      - run: node tests/logic.cjs && node tests/encryption.cjs && node tests/cloud.cjs
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser.cjs
       - run: node tests/visual.cjs
+      - run: node tests/account-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
