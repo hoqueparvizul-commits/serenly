@@ -32,7 +32,7 @@ function cloudSetIdentity(identity){
   cloud.status=identity?'Signed in · encrypted sync off':'Local only';
  }catch{state=base();cloud.meta={revision:0,dirty:false};cloud.status='Stored account data could not be read. It has not been overwritten.';cloud.storageBlocked=true}
  // Prevent previous-account content or unfinished compositions from staying on screen.
- if(recording)stopRecording(true);draft=null;quiz=null;stack=[{page:'profile'},{page:'settings'}];route={page:'account'};if($('#modal')?.open)$('#modal').close();render();
+ stopRecording(true);draft=null;quiz=null;stack=[{page:'profile'},{page:'settings'}];route={page:'account'};if($('#modal')?.open)$('#modal').close();render();
 }
 async function cloudPrepare(){
  if(cloud.adapter||cloud.loading)return;cloud.loading=true;cloudStatus('Preparing secure Google sign-in…');
