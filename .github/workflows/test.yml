@@ -64,6 +64,11 @@ jobs:
           prior=$(mktemp)
           git show 15645606224bfd34cc5fa429ab39b72ec95d12a6:assets/cloud-account.js > "$prior"
           node tests/cloud-unlock-cancel.cjs "$prior"
+      - name: Verify cloud deletion preserves concurrent local journal
+        run: |
+          prior=$(mktemp)
+          git show cdcabe18a52c90e2eaa39b84656d7eaecec666e9:assets/cloud-account.js > "$prior"
+          node tests/cloud-purge-local-guard.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
