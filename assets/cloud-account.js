@@ -121,7 +121,7 @@ async function cloudUpload(){
   cloud.meta={revision:revision+1,dirty};cloudStatus(dirty?'Changes pending':'Encrypted sync active · current');
  }catch(e){
   if(epoch!==cloud.epoch)return;
-  if(e.message==='SYNC_CONFLICT'){try{const m=await cloud.provider.getManifest();if(epoch===cloud.epoch&&m)cloud.pending=m;else if(epoch===cloud.epoch){cloudLock();cloudStatus('Cloud copy was removed. Local data is preserved. Unlock again.');return}}catch{};cloudStatus('Another device changed the journal; checking versions.')}
+  if(e.message==='SYNC_CONFLICT'){try{const m=await cloud.provider.getManifest();if(epoch!==cloud.epoch||cloud.identity?.uid!==id)return;if(m)cloud.pending=m;else{cloudLock();cloudStatus('Cloud copy was removed. Local data is preserved. Unlock again.');return}}catch{};if(epoch!==cloud.epoch||cloud.identity?.uid!==id)return;cloudStatus('Another device changed the journal; checking versions.')}
   else cloudStatus(e.message?.includes('sync capacity')?e.message:'Could not sync. Local changes are saved; retry when connected.');
  }finally{
   if(epoch===cloud.epoch){cloud.uploading=false;
