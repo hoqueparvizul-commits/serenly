@@ -48,6 +48,11 @@ jobs:
           prior=$(mktemp)
           git show 549efb5abfe71ad47d04a8b7431fc07fd0479308:assets/daybook.js > "$prior"
           node tests/print-scope.cjs "$prior"
+      - name: Verify full template insertion against v20
+        run: |
+          prior=$(mktemp)
+          git show 3d0244aba3de63ca8d28b7f21c793fc800908ed0:assets/daybook.js > "$prior"
+          node tests/template-limit.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
