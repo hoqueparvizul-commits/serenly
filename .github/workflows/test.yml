@@ -74,6 +74,11 @@ jobs:
           prior=$(mktemp)
           git show e95cea8660101acdf9e30d29bd1452f0d45b5663:assets/cloud-account.js > "$prior"
           node tests/cloud-reset-local-guard.cjs "$prior"
+      - name: Verify stale sync-conflict response stays in its original account
+        run: |
+          prior=$(mktemp)
+          git show 3f513cb8fe97fcfc639a1a8d81de378e04bcbaae:assets/cloud-account.js > "$prior"
+          node tests/cloud-conflict-identity.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
