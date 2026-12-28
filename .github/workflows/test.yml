@@ -79,6 +79,12 @@ jobs:
           prior=$(mktemp)
           git show 3f513cb8fe97fcfc639a1a8d81de378e04bcbaae:assets/cloud-account.js > "$prior"
           node tests/cloud-conflict-identity.cjs "$prior"
+      - name: Verify goal progress accessibility and arbitrary activity labels
+        run: |
+          prior=$(mktemp -d)
+          git show 8dab62c1e166805c6fc7247ae5b5780753c1664e:assets/app.js > "$prior/app.js"
+          git show 8dab62c1e166805c6fc7247ae5b5780753c1664e:assets/daybook.js > "$prior/daybook.js"
+          node tests/goal-stats-guard.cjs "$prior/app.js" "$prior/daybook.js"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
