@@ -48,7 +48,7 @@ case'photos':return goto('photos');
 case'view-photo':{let e=state.entries.find(e=>e.id===x),p=e?.photos?.[+y];if(p)dialog('Journal photo','<img style="width:100%;border-radius:12px" alt="Private journal photo" src="'+esc(p)+'">');return}
 case'remove-photo':(draft.photos||[]).splice(+x,1);return render();
 case'templates':return goto('templates');
-case'apply-template':{let t=templateList().find(t=>t.id===x);if(t)draft.text=((draft.text?draft.text+'\n\n':'')+t.text).slice(0,20000);return render()}
+case'apply-template':{let t=templateList().find(t=>t.id===x);if(t){const next=(draft.text?draft.text+'\n\n':'')+t.text;if(next.length>20000)return toast('Not enough room to add the full template. Your reflection is unchanged.');draft.text=next}return render()}
 case'add-template':return dialog('New template','<label>Title<input id="template-title" class="input" maxlength="64"></label><label>Prompt<textarea id="template-body" class="input" maxlength="2000"></textarea></label>'+button('Save','save-template'));
 case'save-template':{let title=$('#template-title').value.trim(),text=$('#template-body').value.trim();if(!title||!text||state.templates.length>=30)return toast('Add a title and prompt.');d=copy();d.templates.push({id:uuid(),title,text});if(save(d)){$('#modal').close();render()}return}
 case'delete-template':return confirm('Delete template?','Existing journal entries will not change.',()=>{let d=copy();d.templates=d.templates.filter(t=>t.id!==x);return save(d)});
