@@ -24,7 +24,24 @@ const primary=['home','learn','journal','tests','profile'];
 function clearToast(){clearTimeout(toast.timer);$('#toast')?.classList.remove('show')}
 function goto(page,params={},push=true){clearToast();if(breathTimer)stopBreath();stopRecording(true);if(push)stack.push({...route});route={page,...params};render();window.scrollTo(0,0)}
 function tab(page){draft=null;quiz=null;stack=[];goto(page,{},false)}
-function back(){clearToast();if(breathTimer)stopBreath();if(route.page==='result'&&!stack.length){profileTab='personality';return tab('profile')}stopRecording(true);if(stack.length){route=stack.pop();render();window.scrollTo(0,0)}else tab('home')}
+// Back between composer steps keeps the draft. Only exiting the composer may discard it.
+const journalComposerPages=new Set(['journal-prompt','journal-mood','journal-tags','journal-write']);
+function draftContent(e){return {mood:e.mood,date:e.date,text:e.text||'',audio:e.audio||'',photos:e.photos||[],tags:Object.fromEntries(Object.keys(tags).map(k=>[k,e.tags?.[k]||[]]))}}
+function draftChanged(){
+ if(!draft)return false;const old=state.entries.find(e=>e.id===draft.id);
+ if(old)return JSON.stringify(draftContent(draft))!==JSON.stringify(draftContent(old));
+ return draft.mood!==null||!!draft.text?.trim()||!!draft.audio||!!draft.photos?.length||Object.keys(tags).some(k=>draft.tags?.[k]?.length);
+}
+function performBack(){clearToast();if(breathTimer)stopBreath();if(route.page==='result'&&!stack.length){profileTab='personality';return tab('profile')}stopRecording(true);if(stack.length){route=stack.pop();render();window.scrollTo(0,0)}else tab('home')}
+function back(){
+ const destination=stack.at(-1)?.page||'home';if(!draft||!journalComposerPages.has(route.page)||journalComposerPages.has(destination))return performBack();
+ if(!draftChanged()){draft=null;return performBack()}
+ const owner=draft,source=route.page;
+ // Never keep a microphone request or stream active while the exit decision is open.
+ if(recording||recordingRequest){stopRecording(true);render()}
+ confirm('Discard unsaved reflection?','Your changes have not been saved. Cancel to continue your reflection, or discard to leave without saving.',()=>{if(draft!==owner||route.page!==source)return false;draft=null;performBack();return true});
+ $('#confirm').textContent='Discard changes';
+}
 function subhead(title,backable=true,right=''){return '<div class="left">'+(backable?'<button class="iconbtn" data-act="back" aria-label="Back">'+icon('back')+'</button>':'')+'</div><h1>'+esc(title)+'</h1><div class="right">'+right+'</div>'}
 function button(label,action,cls='btn',extra=''){return '<button class="'+cls+'" data-act="'+esc(action)+'" '+extra+'>'+label+'</button>'}
 function fixed(label,action,disabled=false){return '<div class="footeraction">'+button(label,action,'btn',disabled?'disabled':'')+'</div>'}
