@@ -69,22 +69,22 @@ function cloudUnlock(){
  dialog('Enable encrypted sync','<p>Enable encrypted real-time sync for this Google account. Your full journal will be encrypted before upload. Use a private passphrase (at least 10 characters) and keep it somewhere safe. Every new device needs this passphrase.</p><label>Passphrase<input class="input" type="password" id="cloud-pass" autocomplete="new-password" maxlength="200"></label><label>Repeat passphrase<input class="input" type="password" id="cloud-pass2" autocomplete="new-password" maxlength="200"></label><button class="btn" id="cloud-enable">Enable encrypted sync</button>');
  $('#cloud-enable').onclick=async()=>{
   const pass=$('#cloud-pass').value,repeat=$('#cloud-pass2').value;if(pass.length<10||pass!==repeat)return toast('Enter matching passphrases (10 or more characters).');
-  const id=cloud.identity,epoch=cloud.epoch,submit=$('#cloud-enable');submit.disabled=true;submit.textContent='Unlocking…';
+  const id=cloud.identity,epoch=cloud.epoch,submit=$('#cloud-enable'),version=dialogVersion;let activated=false;const sameAccount=()=>epoch===cloud.epoch&&cloud.identity?.uid===id.uid;const current=()=>sameAccount()&&dialogVersion===version&&$('#modal').open&&submit.isConnected;submit.disabled=true;submit.textContent='Unlocking…';
   try{
-   const provider=await cloudGetProvider(),m=await provider.getManifest();
-   if(epoch!==cloud.epoch||cloud.identity?.uid!==id.uid)return;
+   const provider=await cloudGetProvider();if(!current())return;const m=await provider.getManifest();
+   if(!current())return;
    if(m&&!validSyncManifest(m))throw Error('Invalid cloud format');
    const salt=m?.salt||b64(crypto.getRandomValues(new Uint8Array(16))),key=await backupKey(pass,unb64(salt,16));
    let remote=null;if(m)remote=await openCloud(m,await provider.read(m),key,id.uid);
-   if(epoch!==cloud.epoch||cloud.identity?.uid!==id.uid)return;
-   cloud.provider=provider;cloud.key=key;cloud.salt=salt;$('#modal').close();
+   if(!current())return;
+   activated=true;cloud.provider=provider;cloud.key=key;cloud.salt=salt;$('#modal').close();
    if(m){if((cloud.meta.dirty||cloudAnyContent(state)&&cloud.meta.revision===0)&&cloud.meta.revision!==m.revision&&JSON.stringify(state)!==JSON.stringify(remote)){cloud.conflict={manifest:m,payload:remote};cloudStatus('Conflict · choose a version');}
     else if(cloud.meta.dirty&&cloud.meta.revision===m.revision){cloudStatus('Sync unlocked · changes pending');cloudSchedule()}
     else{if(!cloudApply(remote,m.revision)){cloudLock();return}cloudStatus('Encrypted sync active')}
    }else{if(!cloudLocalMatches()||!cloudWrite(id.uid,state,0,true))throw Error('Local storage changed or is full');cloud.meta.revision=0;cloud.meta.dirty=true;cloudStatus('Encrypted sync active · uploading');cloudSchedule()}
    if(!cloud.key)return;
    cloud.unsub=provider.watch(m=>{void cloudReceive(m,epoch)},()=>{if(epoch===cloud.epoch)cloudStatus('Connection interrupted · local changes are kept')});
-  }catch{if(epoch===cloud.epoch){cloudLock();cloudStatus('Could not unlock cloud journal. Check the passphrase or connection; local data is unchanged.');if(submit.isConnected){submit.disabled=false;submit.textContent='Enable encrypted sync'}}}
+  }catch{if(current()||(activated&&sameAccount())){cloudLock();cloudStatus('Could not unlock cloud journal. Check the passphrase or connection; local data is unchanged.');if(submit.isConnected){submit.disabled=false;submit.textContent='Enable encrypted sync'}}}
  };
 }
 function cloudApply(payload,revision){
