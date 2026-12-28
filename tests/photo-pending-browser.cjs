@@ -9,6 +9,8 @@ for(const width of [390,820,1366]){
  await p.addInitScript(()=>{const real=window.createImageBitmap.bind(window);window.pendingPhoto=null;window.createImageBitmap=async(...args)=>{await new Promise(resolve=>window.pendingPhoto=resolve);return real(...args)}});
  await p.goto(url);await p.getByRole('heading',{name:'Daily Plan'}).waitFor();
  await p.locator('[data-tab=journal]').click();await p.locator('[data-act=new-journal]').click();await p.locator('[data-act=journal-mood]').click();await p.locator('[data-act="choose-mood:3"]').click();await p.locator('[data-act=journal-tags]').click();await p.getByRole('button',{name:'Continue',exact:true}).click();
+ await p.getByText('Compressed in your browser. Included in encrypted sync if enabled.',{exact:true}).waitFor();
+ await p.locator('.privacy').filter({hasText:'If you enable encrypted sync, saved entries and supported attachments can also sync to your Google account.'}).waitFor();
  await p.locator('#entry-text').fill('Synthetic attachment reflection');
  // Known original generated tiny valid PNG, not a user photo.
  const pixel=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=2;c.height=2;const x=c.getContext('2d');x.fillStyle='#777';x.fillRect(0,0,2,2);return c.toDataURL('image/png').split(',')[1]});
