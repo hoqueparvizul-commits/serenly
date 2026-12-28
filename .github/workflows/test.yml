@@ -27,6 +27,12 @@ jobs:
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
+      - name: Verify composer encrypted attachment disclosure against v14
+        run: |
+          prior=$(mktemp -d)
+          git show e84fd19f0c5ec0186d05ad66691154fa7bc41847:assets/app.js > "$prior/app.js"
+          git show e84fd19f0c5ec0186d05ad66691154fa7bc41847:assets/daybook.js > "$prior/daybook.js"
+          node tests/attachment-disclosure.cjs "$prior/app.js" "$prior/daybook.js"
       - run: node tests/recording-guard.cjs && node tests/recording-guard-browser.cjs
       - run: node tests/draft-exit.cjs && node tests/draft-exit-browser.cjs
       - run: node tests/backup-lifecycle.cjs && node tests/backup-lifecycle-browser.cjs
