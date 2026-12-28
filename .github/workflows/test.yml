@@ -24,6 +24,7 @@ jobs:
       - run: node tests/deep-experience.cjs
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
+      - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
