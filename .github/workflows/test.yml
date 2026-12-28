@@ -43,6 +43,11 @@ jobs:
           prior=$(mktemp)
           git show e048c1f9ff045ef2d69864c725cd9d3752b4ccd2:assets/daybook.js > "$prior"
           node tests/journal-search-layout.cjs "$prior"
+      - name: Verify print disclosure against v19
+        run: |
+          prior=$(mktemp)
+          git show 549efb5abfe71ad47d04a8b7431fc07fd0479308:assets/daybook.js > "$prior"
+          node tests/print-scope.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
