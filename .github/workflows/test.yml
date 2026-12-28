@@ -34,6 +34,11 @@ jobs:
           prior=$(mktemp)
           git show 959b21eb67601dae10c25ca6a610f3c6c5ae3044:assets/app.js > "$prior"
           node tests/delete-disclosure.cjs "$prior"
+      - name: Verify journal search layout against v17
+        run: |
+          prior=$(mktemp)
+          git show e048c1f9ff045ef2d69864c725cd9d3752b4ccd2:assets/daybook.js > "$prior"
+          node tests/journal-search-layout.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
