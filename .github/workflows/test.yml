@@ -24,6 +24,11 @@ jobs:
       - run: node tests/visual.cjs
       - run: node tests/account-browser.cjs
       - run: node tests/deep-experience.cjs
+      - name: Verify CSV text escaping against v15
+        run: |
+          prior=$(mktemp)
+          git show ac377b1686470865a86005a6edef099d08dce264:assets/daybook.js > "$prior"
+          node tests/csv-safety.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
