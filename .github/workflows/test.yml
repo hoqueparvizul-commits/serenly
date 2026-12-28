@@ -30,6 +30,7 @@ jobs:
       - run: node tests/recording-guard.cjs && node tests/recording-guard-browser.cjs
       - run: node tests/draft-exit.cjs && node tests/draft-exit-browser.cjs
       - run: node tests/backup-lifecycle.cjs && node tests/backup-lifecycle-browser.cjs
+      - run: node tests/year-export.cjs && node tests/year-export-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
