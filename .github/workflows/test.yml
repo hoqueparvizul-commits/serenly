@@ -29,6 +29,7 @@ jobs:
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
       - run: node tests/recording-guard.cjs && node tests/recording-guard-browser.cjs
       - run: node tests/draft-exit.cjs && node tests/draft-exit-browser.cjs
+      - run: node tests/backup-lifecycle.cjs && node tests/backup-lifecycle-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
