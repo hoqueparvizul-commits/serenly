@@ -29,6 +29,11 @@ jobs:
           prior=$(mktemp)
           git show ac377b1686470865a86005a6edef099d08dce264:assets/daybook.js > "$prior"
           node tests/csv-safety.cjs "$prior"
+      - name: Verify deletion sync disclosure against v16
+        run: |
+          prior=$(mktemp)
+          git show 959b21eb67601dae10c25ca6a610f3c6c5ae3044:assets/app.js > "$prior"
+          node tests/delete-disclosure.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
