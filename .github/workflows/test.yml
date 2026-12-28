@@ -53,6 +53,11 @@ jobs:
           prior=$(mktemp)
           git show 3d0244aba3de63ca8d28b7f21c793fc800908ed0:assets/daybook.js > "$prior"
           node tests/template-limit.cjs "$prior"
+      - name: Verify journal search privacy across account switches
+        run: |
+          prior=$(mktemp)
+          git show 91493b9c996282946b1389931607472e22eb373e:assets/cloud-account.js > "$prior"
+          node tests/search-isolation.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
