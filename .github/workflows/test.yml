@@ -59,6 +59,11 @@ jobs:
           git show 91493b9c996282946b1389931607472e22eb373e:assets/cloud-account.js > "$prior"
           git show 5867f51220b5bd39ec9a67919d3bfd459794f495:assets/cloud-account.js > /tmp/serenly-v22-cloud.js
           node tests/search-isolation.cjs "$prior" /tmp/serenly-v22-cloud.js
+      - name: Verify cancelled encrypted-sync unlock cannot activate
+        run: |
+          prior=$(mktemp)
+          git show 15645606224bfd34cc5fa429ab39b72ec95d12a6:assets/cloud-account.js > "$prior"
+          node tests/cloud-unlock-cancel.cjs "$prior"
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
