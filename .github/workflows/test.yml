@@ -34,6 +34,10 @@ jobs:
           prior=$(mktemp)
           git show 959b21eb67601dae10c25ca6a610f3c6c5ae3044:assets/app.js > "$prior"
           node tests/delete-disclosure.cjs "$prior"
+      - name: Verify control prefixes against v18
+        run: |
+          git show 6a7fe6b87c1909e163672ef27aaef258d970d0e8:assets/daybook.js > /tmp/serenly-v18-daybook.js
+          node tests/csv-control-prefix.cjs /tmp/serenly-v18-daybook.js
       - name: Verify journal search layout against v17
         run: |
           prior=$(mktemp)
