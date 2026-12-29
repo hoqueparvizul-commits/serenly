@@ -85,6 +85,12 @@ jobs:
           git show 8dab62c1e166805c6fc7247ae5b5780753c1664e:assets/app.js > "$prior/app.js"
           git show 8dab62c1e166805c6fc7247ae5b5780753c1664e:assets/daybook.js > "$prior/daybook.js"
           node tests/goal-stats-guard.cjs "$prior/app.js" "$prior/daybook.js"
+      - name: Verify calendar keyboard focus against v28
+        run: |
+          prior=$(mktemp)
+          git show ec7afb3791680cc8a45566c647465a1412e6cc7a:assets/app.js > "$prior"
+          node tests/calendar-focus.cjs "$prior"
+          node tests/calendar-focus-browser.cjs
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
