@@ -105,6 +105,12 @@ jobs:
           git show 93ee61adf38ea862be5a30f94cff886e3351e488:assets/app.js > "$prior"
           node tests/stats-period-focus.cjs "$prior"
           node tests/stats-period-focus-browser.cjs
+      - name: Verify lesson rating accessibility and keyboard focus against v32
+        run: |
+          prior=$(mktemp)
+          git show fab12f626233d366919916dbea48e40da05c23e1:assets/app.js > "$prior"
+          node tests/lesson-rating-a11y.cjs "$prior"
+          node tests/lesson-rating-browser.cjs
       - run: node tests/reference-polish.cjs
       - run: node tests/guest-storage.cjs && node tests/guest-storage-browser.cjs
       - run: node tests/photo-pending.cjs && node tests/photo-pending-browser.cjs
