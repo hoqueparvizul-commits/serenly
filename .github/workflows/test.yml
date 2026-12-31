@@ -91,6 +91,11 @@ jobs:
           git show ec7afb3791680cc8a45566c647465a1412e6cc7a:assets/app.js > "$prior"
           node tests/calendar-focus.cjs "$prior"
           node tests/calendar-focus-browser.cjs
+      - name: Verify selected calendar date accessibility against v30
+        run: |
+          prior=$(mktemp)
+          git show 26027b4c10b6fbe7cc076a33cb64092e7fdcd792:assets/app.js > "$prior"
+          node tests/calendar-selection-a11y.cjs "$prior"
       - name: Verify statistics period focus against v29
         run: |
           prior=$(mktemp)
