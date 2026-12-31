@@ -90,6 +90,9 @@ jobs:
           prior=$(mktemp)
           git show ec7afb3791680cc8a45566c647465a1412e6cc7a:assets/app.js > "$prior"
           node tests/calendar-focus.cjs "$prior"
+          profile_prior=$(mktemp)
+          git show b23eea5982ddade088d18f81bb36b2ba59c8c365:assets/app.js > "$profile_prior"
+          node tests/profile-calendar-focus.cjs "$profile_prior"
           node tests/calendar-focus-browser.cjs
       - name: Verify selected calendar date accessibility against v30
         run: |
