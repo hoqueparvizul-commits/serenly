@@ -120,6 +120,11 @@ jobs:
           git show e84fd19f0c5ec0186d05ad66691154fa7bc41847:assets/app.js > "$prior/app.js"
           git show e84fd19f0c5ec0186d05ad66691154fa7bc41847:assets/daybook.js > "$prior/daybook.js"
           node tests/attachment-disclosure.cjs "$prior/app.js" "$prior/daybook.js"
+      - name: Verify accurate voice prompt privacy disclosure against v33
+        run: |
+          prior=$(mktemp)
+          git show a5a27098f8db3f41e6bfd36db6a7a18c5712f6c0:assets/app.js > "$prior"
+          node tests/voice-disclosure.cjs "$prior"
       - run: node tests/recording-guard.cjs && node tests/recording-guard-browser.cjs
       - run: node tests/draft-exit.cjs && node tests/draft-exit-browser.cjs
       - run: node tests/backup-lifecycle.cjs && node tests/backup-lifecycle-browser.cjs

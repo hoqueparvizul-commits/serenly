@@ -21,6 +21,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
   });
   await p.goto(url);await p.getByRole('heading',{name:'Daily Plan'}).waitFor();
   await p.locator('[data-tab=journal]').click();await p.locator('[data-act=new-journal]').click();
+  await p.getByText('Recordings stay in this browser unless encrypted sync is enabled. A text transcript is not generated.',{exact:true}).waitFor();
   const recordingBtn=p.locator('[data-act=record]');
   await recordingBtn.click();await p.getByRole('status').filter({hasText:'Requesting microphone'}).waitFor();assert(await recordingBtn.isDisabled());
   await p.evaluate(()=>act('record'));assert.equal(await p.evaluate(()=>recordingFixture.requests.length),1);
